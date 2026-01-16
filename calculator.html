@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор возврата выручки</title>
+    <style>
+        :root {
+            --bg-color: #0f1530;
+            --accent: #11ddd6;
+            --text: #ffffff;
+            --input-bg: rgba(255,255,255,0.05);
+            --card-bg: rgba(255,255,255,0.03);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text);
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: var(--accent);
+            margin: 25px 0 15px;
+            font-size: 1.2em;
+        }
+
+        .input-section {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        small {
+            display: block;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.85em;
+            margin-top: 4px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background: var(--input-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 5px;
+            color: var(--text);
+            font-size: 16px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .result-section {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .result-label {
+            color: rgba(255,255,255,0.8);
+        }
+
+        .result-value {
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .final-effect {
+            text-align: center;
+            background: rgba(17,221,214,0.1);
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .final-effect h2 {
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .big-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 15px 0;
+        }
+
+        .footnote {
+            font-style: italic;
+            color: rgba(255,255,255,0.6);
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .input-section, .result-section {
+                padding: 15px;
+            }
+
+            .big-number {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Калькулятор возврата выручки</h1>
+
+        <div class="input-section">
+            <h2>Данные вашей компании</h2>
+            <div class="input-group">
+                <label>Лидов в месяц</label>
+                <input type="number" id="leads" value="100" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label>Средний чек договора, ₽</label>
+                <input type="number" id="avg_check" value="180000" oninput="calculate()">
+            </div>
+        </div>
+
+        <div class="input-section">
+            <h2>Текущие потери</h2>
+            <div class="input-group">
+                <label>Процент недозвонов от лидов, %</label>
+                <input type="number" id="missed_percent" value="40" oninput="calculate()">
+                <small>Пример: из 100 лидов 40 теряются на этапе дозвона</small>
+            </div>
+            <div class="input-group">
+                <label>Конверсия недозвонов в договоры (без AI), %</label>
+                <input type="number" id="conv_noai" value="5" oninput="calculate()">
+                <small>Из тех, до кого не дозвонились, 5% всё равно могли стать клиентами</small>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <h2>Эффект от AI-ассистента</h2>
+            <div class="input-group">
+                <label>AI возвращает в работу, % от недозвонов</label>
+                <input type="number" id="ai_return" value="30" oninput="calculate()">
+                <small>AI дозванивается до 30% из потерянных лидов</small>
+            </div>
+            <div class="input-group">
+                <label>Конверсия возвращенных в договоры, %</label>
+                <input type="number" id="conv_ai" value="10" oninput="calculate()">
+                <small>Из возвращенных AI лидов 10% заключают договор</small>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <h2>Затраты на AI</h2>
+            <div class="input-group">
+                <label>Тарифный план</label>
+                <select id="tariff" onchange="calculate()">
+                    <option value="20000">Базовый (20 000 ₽)</option>
+                    <option value="30000">Бизнес (30 000 ₽)</option>
+                    <option value="40000">Комплекс (40 000 ₽)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Планируемое минут разговоров в месяц</label>
+                <input type="number" id="minutes" value="1500" oninput="calculate()">
+                <small>Цена: 1-1499 мин = 25₽/мин, 1500-2999 = 23₽, 3000+ = 20₽</small>
+            </div>
+        </div>
+
+        <div class="results">
+            <div class="result-section">
+                <h2>Ваши потери без AI</h2>
+                <div class="result-row">
+                    <span class="result-label">Упущенные лиды в месяц:</span>
+                    <span class="result-value" id="lost_leads">0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Упущенные договоры в месяц:</span>
+                    <span class="result-value" id="lost_deals">0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Упущенная выручка в месяц:</span>
+                    <span class="result-value" id="lost_revenue_month">0 ₽</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Упущенная выручка в год:</span>
+                    <span class="result-value" id="lost_revenue_year">0 ₽</span>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <h2>Что возвращает AI</h2>
+                <div class="result-row">
+                    <span class="result-label">Возвращено лидов AI в месяц:</span>
+                    <span class="result-value" id="returned_leads">0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Дополнительных договоров в месяц:</span>
+                    <span class="result-value" id="extra_deals">0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Дополнительная выручка в месяц:</span>
+                    <span class="result-value" id="extra_revenue_month">0 ₽</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Дополнительная выручка в год:</span>
+                    <span class="result-value" id="extra_revenue_year">0 ₽</span>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <h2>Затраты на AI</h2>
+                <div class="result-row">
+                    <span class="result-label">Стоимость тарифа в месяц:</span>
+                    <span class="result-value" id="tariff_cost">0 ₽</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Стоимость минут в месяц:</span>
+                    <span class="result-value" id="minutes_cost">0 ₽</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Итого затрат в месяц:</span>
+                    <span class="result-value" id="total_cost_month">0 ₽</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Итого затрат в год:</span>
+                    <span class="result-value" id="total_cost_year">0 ₽</span>
+                </div>
+            </div>
+
+            <div class="final-effect">
+                <h2>Итоговый эффект</h2>
+                <div class="big-number" id="net_gain_month">Чистый прирост в месяц: 0 ₽</div>
+                <div class="big-number" id="net_gain_year">Чистый прирост в год: 0 ₽</div>
+                <div class="big-number" id="return_percent">Процент возврата: 0%</div>
+            </div>
+
+            <div class="footnote">
+                Даже работая только с недозвонами, AI возвращает значительную часть упущенной выручки.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            // Получение значений
+            const leads = Number(document.getElementById('leads').value);
+            const avgCheck = Number(document.getElementById('avg_check').value);
+            const missedPercent = Number(document.getElementById('missed_percent').value) / 100;
+            const convNoai = Number(document.getElementById('conv_noai').value) / 100;
+            const aiReturn = Number(document.getElementById('ai_return').value) / 100;
+            const convAi = Number(document.getElementById('conv_ai').value) / 100;
+            const tariff = Number(document.getElementById('tariff').value);
+            const minutes = Number(document.getElementById('minutes').value);
+
+            // Расчет потерь
+            const lostLeads = leads * missedPercent;
+            const lostDeals = lostLeads * convNoai;
+            const lostRevenueMonth = lostDeals * avgCheck;
+            const lostRevenueYear = lostRevenueMonth * 12;
+
+            // Расчет возврата через AI
+            const returnedLeads = lostLeads * aiReturn;
+            const extraDeals = returnedLeads * convAi;
+            const extraRevenueMonth = extraDeals * avgCheck;
+            const extraRevenueYear = extraRevenueMonth * 12;
+
+            // Расчет затрат
+            let minutePrice;
+            if (minutes < 1500) minutePrice = 25;
+            else if (minutes < 3000) minutePrice = 23;
+            else minutePrice = 20;
+
+            const minutesCost = minutes * minutePrice;
+            const totalCostMonth = tariff + minutesCost;
+            const totalCostYear = totalCostMonth * 12;
+
+            // Расчет чистого эффекта
+            const netGainMonth = extraRevenueMonth - totalCostMonth;
+            const netGainYear = netGainMonth * 12;
+            const returnPercent = (extraRevenueYear / lostRevenueYear) * 100;
+
+            // Форматирование чисел
+            const formatter = new Intl.NumberFormat('ru-RU');
+
+            // Обновление результатов
+            document.getElementById('lost_leads').textContent = formatter.format(lostLeads.toFixed(0));
+            document.getElementById('lost_deals').textContent = formatter.format(lostDeals.toFixed(1));
+            document.getElementById('lost_revenue_month').textContent = formatter.format(lostRevenueMonth) + ' ₽';
+            document.getElementById('lost_revenue_year').textContent = formatter.format(lostRevenueYear) + ' ₽';
+
+            document.getElementById('returned_leads').textContent = formatter.format(returnedLeads.toFixed(0));
+            document.getElementById('extra_deals').textContent = formatter.format(extraDeals.toFixed(1));
+            document.getElementById('extra_revenue_month').textContent = formatter.format(extraRevenueMonth) + ' ₽';
+            document.getElementById('extra_revenue_year').textContent = formatter.format(extraRevenueYear) + ' ₽';
+
+            document.getElementById('tariff_cost').textContent = formatter.format(tariff) + ' ₽';
+            document.getElementById('minutes_cost').textContent = formatter.format(minutesCost) + ' ₽';
+            document.getElementById('total_cost_month').textContent = formatter.format(totalCostMonth) + ' ₽';
+            document.getElementById('total_cost_year').textContent = formatter.format(totalCostYear) + ' ₽';
+
+            document.getElementById('net_gain_month').textContent = 
+                `Чистый прирост в месяц: ${formatter.format(netGainMonth)} ₽`;
+            document.getElementById('net_gain_year').textContent = 
+                `Чистый прирост в год: ${formatter.format(netGainYear)} ₽`;
+            document.getElementById('return_percent').textContent = 
+                `Процент возврата: ${returnPercent.toFixed(1)}%`;
+        }
+
+        // Запуск расчета при загрузке страницы
+        calculate();
+    </script>
+</body>
+</html>
